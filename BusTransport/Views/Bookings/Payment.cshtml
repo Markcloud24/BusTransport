@@ -1,0 +1,533 @@
+﻿@model BusTransport.Models.Booking
+@{
+    ViewData["Title"] = "Payment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Page Header -->
+            <div class="text-center mb-5">
+                <div class="payment-icon-wrapper mb-3">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <h1 class="display-6 fw-bold text-primary mb-2">Complete Your Payment</h1>
+                <p class="text-muted">Booking Reference: <strong class="text-dark">@Model.ReferenceNumber</strong></p>
+            </div>
+
+            <!-- Booking Summary Card -->
+            <div class="booking-summary-card mb-4">
+                <div class="summary-header">
+                    <i class="fas fa-receipt"></i>
+                    <h5 class="mb-0">Booking Summary</h5>
+                </div>
+
+                <div class="summary-body">
+                    <div class="summary-row">
+                        <div class="summary-label">
+                            <i class="fas fa-route text-primary"></i>
+                            <span>Route</span>
+                        </div>
+                        <div class="summary-value">
+                            <strong>@Model.Trip?.Origin → @Model.Trip?.Destination</strong>
+                        </div>
+                    </div>
+
+                    <div class="summary-row">
+                        <div class="summary-label">
+                            <i class="fas fa-calendar-alt text-primary"></i>
+                            <span>Schedule</span>
+                        </div>
+                        <div class="summary-value">
+                            <strong>@Model.Trip?.Schedule.ToString("MMM dd, yyyy - hh:mm tt")</strong>
+                        </div>
+                    </div>
+
+                    <div class="summary-row">
+                        <div class="summary-label">
+                            <i class="fas fa-chair text-primary"></i>
+                            <span>Selected Seats</span>
+                        </div>
+                        <div class="summary-value">
+                            <div class="seat-badges">
+                                @if (Model.BookingSeats != null && Model.BookingSeats.Any())
+                                {
+                                    foreach (var bs in Model.BookingSeats.OrderBy(x => x.Seat?.SeatNumber))
+                                    {
+                                        <span class="seat-badge-display">@bs.Seat?.SeatNumber</span>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <div class="summary-row summary-total">
+                        <div class="summary-label">
+                            <i class="fas fa-money-bill-wave text-success"></i>
+                            <span class="fw-bold">Total Amount</span>
+                        </div>
+                        <div class="summary-value">
+                            <h3 class="text-success mb-0">₱@String.Format("{0:N2}", Model.TotalFare)</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="payment-form-card">
+                <form asp-action="ConfirmPayment" method="post" enctype="multipart/form-data" id="paymentForm">
+                    <input type="hidden" name="bookingId" value="@Model.Id" />
+
+                    <h5 class="fw-bold mb-4">
+                        <i class="fas fa-wallet"></i> Select Payment Method
+                    </h5>
+
+                    <!-- Payment Method Selection -->
+                    <div class="payment-methods mb-4">
+                        <div class="payment-method-option">
+                            <input type="radio" id="cashPayment" name="method" value="Cash" checked class="payment-radio" />
+                            <label for="cashPayment" class="payment-method-label">
+                                <div class="method-icon cash-icon">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="method-details">
+                                    <strong>Cash Payment</strong>
+                                    <small class="text-muted d-block">Pay at the terminal</small>
+                                </div>
+                                <div class="method-checkmark">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="payment-method-option">
+                            <input type="radio" id="gcashPayment" name="method" value="Gcash" class="payment-radio" />
+                            <label for="gcashPayment" class="payment-method-label">
+                                <div class="method-icon gcash-icon">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                                <div class="method-details">
+                                    <strong>GCash Payment</strong>
+                                    <small class="text-muted d-block">Upload QR code screenshot</small>
+                                </div>
+                                <div class="method-checkmark">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- GCash Upload Section (Hidden by default) -->
+                    <div id="gcashSection" class="gcash-upload-section" style="display: none;">
+                        <div class="alert alert-info d-flex align-items-start">
+                            <i class="fas fa-info-circle me-3 mt-1"></i>
+                            <div>
+                                <strong>GCash Payment Instructions:</strong>
+                                <ol class="mb-0 mt-2 ps-3">
+                                    <li>Send payment to our GCash number: <strong>09XX-XXX-XXXX</strong></li>
+                                    <li>Take a screenshot of the payment confirmation</li>
+                                    <li>Upload the screenshot below</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="gcashQr" class="form-label fw-semibold">
+                                <i class="fas fa-upload"></i> Upload Payment Screenshot
+                            </label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" name="gcashQr" id="gcashQr" accept="image/*" class="file-input" />
+                                <label for="gcashQr" class="file-upload-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span class="file-upload-text">Click to upload or drag image here</span>
+                                    <span class="file-upload-hint">PNG, JPG or JPEG (Max 5MB)</span>
+                                </label>
+                            </div>
+                            <div id="filePreview" class="file-preview mt-3" style="display: none;">
+                                <img id="previewImage" src="" alt="Preview" />
+                                <button type="button" class="btn btn-sm btn-danger remove-file" id="removeFile">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-success btn-lg w-100" id="confirmBtn">
+                        <i class="fas fa-check-circle me-2"></i>Confirm Payment
+                    </button>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Your payment information is secure and encrypted
+                        </small>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Existing Receipt/QR Display (if applicable) -->
+            @if (!string.IsNullOrEmpty(Model.GcashQrPath))
+            {
+                <div class="uploaded-qr-card mt-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-check-circle text-success"></i> Previously Uploaded Screenshot
+                    </h6>
+                    <img src="@Model.GcashQrPath" alt="GCash QR" class="uploaded-qr-image" />
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.ReceiptFilePath))
+            {
+                <div class="receipt-card mt-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h6 class="fw-bold mb-0">
+                            <i class="fas fa-file-invoice text-primary"></i> Receipt Available
+                        </h6>
+                        <a href="@Model.ReceiptFilePath" target="_blank" class="btn btn-outline-primary">
+                            <i class="fas fa-download me-2"></i>Download Receipt
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Payment Icon */
+    .payment-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 20px rgba(0, 123, 255, 0.3);
+    }
+
+        .payment-icon-wrapper i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+    /* Booking Summary Card */
+    .booking-summary-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary-header {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 20px 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+        .summary-header i {
+            font-size: 1.5rem;
+            color: #007bff;
+        }
+
+    .summary-body {
+        padding: 25px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+    }
+
+    .summary-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #6c757d;
+    }
+
+        .summary-label i {
+            font-size: 1.2rem;
+        }
+
+    .summary-value {
+        text-align: right;
+    }
+
+    .seat-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .seat-badge-display {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .summary-divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #dee2e6, transparent);
+        margin: 20px 0;
+    }
+
+    .summary-total {
+        padding-top: 20px;
+    }
+
+    /* Payment Form Card */
+    .payment-form-card {
+        background: white;
+        padding: 35px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Payment Method Options */
+    .payment-methods {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .payment-method-option {
+        position: relative;
+    }
+
+    .payment-radio {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .payment-method-label {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 20px;
+        border: 2px solid #dee2e6;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+        .payment-method-label:hover {
+            border-color: #007bff;
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.1);
+        }
+
+    .payment-radio:checked + .payment-method-label {
+        border-color: #007bff;
+        background: linear-gradient(135deg, #e7f3ff, #cce5ff);
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+    }
+
+    .method-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .cash-icon {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+    }
+
+    .gcash-icon {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+    }
+
+    .method-details {
+        flex: 1;
+    }
+
+    .method-checkmark {
+        font-size: 1.5rem;
+        color: #dee2e6;
+        transition: all 0.3s ease;
+    }
+
+    .payment-radio:checked + .payment-method-label .method-checkmark {
+        color: #28a745;
+        animation: checkPop 0.4s ease;
+    }
+
+   
+
+    /* GCash Upload Section */
+    .gcash-upload-section {
+        animation: slideDown 0.4s ease;
+    }
+
+   
+
+    /* File Upload */
+    .file-upload-wrapper {
+        position: relative;
+    }
+
+    .file-input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .file-upload-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        border: 3px dashed #dee2e6;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+
+        .file-upload-label:hover {
+            border-color: #007bff;
+            background: #e7f3ff;
+        }
+
+        .file-upload-label i {
+            font-size: 3rem;
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+
+    .file-upload-text {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 5px;
+    }
+
+    .file-upload-hint {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    /* File Preview */
+    .file-preview {
+        position: relative;
+        display: inline-block;
+    }
+
+        .file-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+    .remove-file {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Uploaded QR/Receipt Cards */
+    .uploaded-qr-card, .receipt-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .uploaded-qr-image {
+        max-width: 300px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+   
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const cashRadio = document.getElementById('cashPayment');
+        const gcashRadio = document.getElementById('gcashPayment');
+        const gcashSection = document.getElementById('gcashSection');
+        const fileInput = document.getElementById('gcashQr');
+        const filePreview = document.getElementById('filePreview');
+        const previewImage = document.getElementById('previewImage');
+        const removeFileBtn = document.getElementById('removeFile');
+
+        // Toggle GCash section
+        function toggleGcashSection() {
+            if (gcashRadio.checked) {
+                gcashSection.style.display = 'block';
+            } else {
+                gcashSection.style.display = 'none';
+            }
+        }
+
+        cashRadio.addEventListener('change', toggleGcashSection);
+        gcashRadio.addEventListener('change', toggleGcashSection);
+
+        // File upload preview
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    filePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Remove file
+        removeFileBtn.addEventListener('click', function() {
+            fileInput.value = '';
+            filePreview.style.display = 'none';
+            previewImage.src = '';
+        });
+
+        // Form validation
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            if (gcashRadio.checked && !fileInput.files.length) {
+                e.preventDefault();
+                alert('Please upload a GCash payment screenshot before confirming.');
+            }
+        });
+    });
+</script>
+<script>
+    document.getElementById("paymentForm").addEventListener("submit", () => {
+        document.getElementById("confirmBtn").innerHTML =
+            "<i class='fas fa-spinner fa-spin me-2'></i>Processing...";
+    });
+</script>

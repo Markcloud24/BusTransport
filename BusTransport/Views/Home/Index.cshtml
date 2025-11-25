@@ -1,0 +1,106 @@
+﻿@{
+    ViewData["Title"] = "Welcome to BusLink"; // For ASP.NET Core
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Bus Transport System</title>
+    <!-- Assuming your project has Bootstrap 5 or similar CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0xXso5TfdS1GY4I1gq/y+e/C6ZgN6Q+e2d2lG/rB3T6/4/iP4/A2p2Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Google Fonts for a minimalist look -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="main-header fixed-top">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container">
+                <a class="navbar-brand logo" asp-area="" asp-controller="Home" asp-action="Index">BusLink</a>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    <ul class="navbar-nav">
+                        <li class="nav-item"><a class="nav-link" href="/Account/Login">Login</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Account/Register">Register</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="pb-3">
+        <!-- Hero Section -->
+        <section class="hero-section d-flex align-items-center justify-content-center text-center text-white">
+            <div class="hero-overlay"></div>
+            <div class="container position-relative fade-in">
+                <h1 class="display-3 fw-bold mb-4 animate-up">
+                    Welcome to <span class="accent-text">BusLink</span>
+                </h1>
+                <p class="lead mb-5 animate-up delay-1">
+                    Fast, Safe, and Reliable Bus Booking System
+                </p>
+                <div class="hero-actions animate-up delay-2">
+                    <a href="/Account/Login" class="btn btn-lg primary-btn me-3">Book Now</a>
+                    <a href="/Trips/Index" class="btn btn-lg secondary-btn">View Routes</a>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- Features Section -->
+        <section class="features-section py-5">
+            <div class="container">
+                <div class="row text-center g-4">
+                    <div class="col-md-4">
+                        <div class="feature-card p-4 shadow-sm rounded">
+                            <i class="fas fa-map-marker-alt feature-icon mb-3"></i>
+                            <h3 class="card-title">Real-Time Tracking</h3>
+                            <p class="text-muted">Track your bus location and estimated arrival times with live updates.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-card p-4 shadow-sm rounded">
+                            <i class="fas fa-calendar-alt feature-icon mb-3"></i>
+                            <h3 class="card-title">Trip Scheduling</h3>
+                            <p class="text-muted">Easily plan your journeys and view detailed schedules for all routes.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-card p-4 shadow-sm rounded">
+                            <i class="fas fa-credit-card feature-icon mb-3"></i>
+                            <h3 class="card-title">Easy Payments</h3>
+                            <p class="text-muted">Secure and convenient payment options for all your ticket purchases.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action Section (Optional, but good for engagement) -->
+        <section class="cta-section py-5 text-center">
+            <div class="container">
+                <h2 class="display-5 fw-bold text-black-50 mb-4">Your Journey Awaits!</h2>
+                <p class="lead text-black-50 mb-4">Discover the simplest way to travel. Get started today!</p>
+                <a href="#" class="btn btn-lg cta-btn">Explore BusLink</a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-top footer text-muted">
+        <div class="container text-center">
+            &copy; @DateTime.Now.Year - Bus Transport System
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- Optional: Animate.css for subtle animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+</body>
+</html>

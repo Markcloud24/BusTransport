@@ -1,0 +1,450 @@
+﻿@* Create this as Views/Passenger/Dashboard.cshtml *@
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var userName = Context.Session.GetString("UserName");
+}
+
+<div class="dashboard-wrapper">
+    <!-- Hero Section -->
+    <div class="dashboard-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="hero-content">
+                        <h1 class="display-4 fw-bold mb-3">
+                            Welcome back, <span class="gradient-text">@userName</span>! 👋
+                        </h1>
+                        <p class="lead mb-4">
+                            Ready for your next adventure? Browse available trips and book your journey today!
+                        </p>
+                        <div class="hero-actions">
+                            <a href="/Trips" class="btn btn-primary btn-lg me-3">
+                                <i class="fas fa-search me-2"></i>Browse Trips
+                            </a>
+                            <a href="/Bookings/MyBookings" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-ticket-alt me-2"></i>My Bookings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-illustration">
+                        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600" alt="Bus Travel" class="img-fluid rounded-4 shadow-lg" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon trips-icon">
+                            <i class="fas fa-bus"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>50+</h3>
+                            <p>Available Routes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon bookings-icon">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>24/7</h3>
+                            <p>Booking Service</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon support-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>100%</h3>
+                            <p>Customer Support</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="features-section">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="display-5 fw-bold">Why Choose BusLink?</h2>
+                <p class="text-muted">Experience the best in bus transportation</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h5>Quick Booking</h5>
+                        <p>Reserve your seat in just a few clicks</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h5>Secure Payment</h5>
+                        <p>Multiple payment options for your convenience</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <h5>Live Tracking</h5>
+                        <p>Track your booking status in real-time</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h5>On-Time Service</h5>
+                        <p>Reliable schedules you can count on</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Routes (Optional - can be dynamic) -->
+    <div class="popular-routes">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="display-5 fw-bold">Popular Routes</h2>
+                <p class="text-muted">Most traveled destinations</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="route-card">
+                        <div class="route-image">
+                            <img src="https://images.unsplash.com/photo-1464037866556-6812c9d1c72e?w=400" alt="Cebu" />
+                            <div class="route-badge">Popular</div>
+                        </div>
+                        <div class="route-content">
+                            <div class="route-destinations">
+                                <div class="origin">
+                                    <i class="fas fa-map-marker-alt text-success"></i>
+                                    <span>Cebu City</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-muted"></i>
+                                <div class="destination">
+                                    <i class="fas fa-map-marker-alt text-danger"></i>
+                                    <span>Mandaue</span>
+                                </div>
+                            </div>
+                            <div class="route-info">
+                                <span class="route-price">₱80.00</span>
+                                <a href="/Trips" class="btn btn-sm btn-primary">Book Now</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="route-card">
+                        <div class="route-image">
+                            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400" alt="Mountain" />
+                            <div class="route-badge">Trending</div>
+                        </div>
+                        <div class="route-content">
+                            <div class="route-destinations">
+                                <div class="origin">
+                                    <i class="fas fa-map-marker-alt text-success"></i>
+                                    <span>Trinidad</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-muted"></i>
+                                <div class="destination">
+                                    <i class="fas fa-map-marker-alt text-danger"></i>
+                                    <span>Talibon</span>
+                                </div>
+                            </div>
+                            <div class="route-info">
+                                <span class="route-price">₱20.00</span>
+                                <a href="/Trips" class="btn btn-sm btn-primary">Book Now</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="route-card">
+                        <div class="route-image">
+                            <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=400" alt="Beach" />
+                            <div class="route-badge">New</div>
+                        </div>
+                        <div class="route-content">
+                            <div class="route-destinations">
+                                <div class="origin">
+                                    <i class="fas fa-map-marker-alt text-success"></i>
+                                    <span>Cebu City</span>
+                                </div>
+                                <i class="fas fa-arrow-right text-muted"></i>
+                                <div class="destination">
+                                    <i class="fas fa-map-marker-alt text-danger"></i>
+                                    <span>Lapu-Lapu</span>
+                                </div>
+                            </div>
+                            <div class="route-info">
+                                <span class="route-price">₱120.00</span>
+                                <a href="/Trips" class="btn btn-sm btn-primary">Book Now</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-wrapper {
+        background: #f8f9fa;
+    }
+
+    /* Hero Section */
+    .dashboard-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 0;
+        margin-bottom: -50px;
+    }
+
+    .hero-content h1 {
+        animation: fadeInUp 0.8s ease;
+    }
+
+    .gradient-text {
+        background: linear-gradient(45deg, #ffd700, #ffed4e);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-actions .btn {
+        padding: 14px 32px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .hero-actions .btn-primary {
+        background: white;
+        color: #667eea;
+        border: none;
+    }
+
+        .hero-actions .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+        }
+
+    .hero-actions .btn-outline-light:hover {
+        background: white;
+        color: #667eea;
+        transform: translateY(-3px);
+    }
+
+    
+
+   
+
+    /* Quick Stats */
+    .quick-stats {
+        padding: 80px 0 60px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+    .stat-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+    }
+
+    .trips-icon {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .bookings-icon {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+
+    .support-icon {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .stat-info h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        color: #333;
+    }
+
+    .stat-info p {
+        margin: 0;
+        color: #666;
+    }
+
+    /* Features Section */
+    .features-section {
+        padding: 60px 0;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 40px 30px;
+        border-radius: 16px;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        height: 100%;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+    .feature-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+    }   
+
+    .feature-card h5 {
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    .feature-card p {
+        color: #666;
+        margin: 0;
+    }
+
+    /* Popular Routes */
+    .popular-routes {
+        padding: 60px 0 100px;
+    }
+
+    .route-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+    }
+
+        .route-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+    .route-image {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+
+        .route-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+    .route-card:hover .route-image img {
+        transform: scale(1.1);
+    }
+
+    .route-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .route-content {
+        padding: 20px;
+    }
+
+    .route-destinations {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+        .route-destinations .origin,
+        .route-destinations .destination {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+    .route-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .route-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #28a745;
+    }
+</style>

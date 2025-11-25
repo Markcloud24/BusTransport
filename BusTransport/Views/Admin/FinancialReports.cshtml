@@ -1,0 +1,867 @@
+﻿<!-- ========================================================
+     FINANCIAL REPORTS & OVERVIEW - Views/Admin/FinancialReports.cshtml
+     ======================================================== -->
+@{
+    ViewData["Title"] = "Financial Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="financial-reports-page">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1 class="page-title">
+                <i class="fas fa-chart-line me-3"></i>Financial Reports
+            </h1>
+            <p class="page-subtitle">Track revenue, bookings, and financial performance</p>
+        </div>
+        <div class="header-actions">
+            <button onclick="printReport()" class="btn btn-print">
+                <i class="fas fa-print me-2"></i>Print Report
+            </button>
+            <button onclick="exportCSV()" class="btn btn-export">
+                <i class="fas fa-download me-2"></i>Export CSV
+            </button>
+        </div>
+    </div>
+
+    <div class="page-body">
+        <!-- Date Range Filter -->
+        <div class="filter-section">
+            <div class="filter-card">
+                <h5 class="filter-title">
+                    <i class="fas fa-calendar me-2"></i>Filter by Date Range
+                </h5>
+                <div class="date-filter-group">
+                    <div class="date-input">
+                        <label>From Date:</label>
+                        <input type="date" id="fromDate" class="form-control">
+                    </div>
+                    <div class="date-input">
+                        <label>To Date:</label>
+                        <input type="date" id="toDate" class="form-control">
+                    </div>
+                    <button onclick="filterByDateRange()" class="btn btn-filter">
+                        <i class="fas fa-filter me-2"></i>Apply Filter
+                    </button>
+                    <button onclick="resetFilter()" class="btn btn-reset">
+                        <i class="fas fa-redo me-2"></i>Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="metrics-grid" id="reportContent">
+            <!-- Total Revenue Card -->
+            <div class="metric-card revenue-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">Total Revenue</h3>
+                    <div class="metric-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                </div>
+                <div class="metric-body">
+                    <h2 class="metric-value">₱<span id="totalRevenue">0.00</span></h2>
+                    <p class="metric-label">Total earnings from all bookings</p>
+                    <div class="metric-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span id="revenueChange">+0%</span> from last period
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Bookings Card -->
+            <div class="metric-card bookings-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">Total Bookings</h3>
+                    <div class="metric-icon">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                </div>
+                <div class="metric-body">
+                    <h2 class="metric-value" id="totalBookings">0</h2>
+                    <p class="metric-label">Total number of bookings</p>
+                    <div class="booking-breakdown">
+                        <div class="breakdown-item">
+                            <span class="label">Approved:</span>
+                            <strong id="approvedBookings">0</strong>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="label">Pending:</span>
+                            <strong id="pendingBookings">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Average Transaction Card -->
+            <div class="metric-card average-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">Average Transaction</h3>
+                    <div class="metric-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                </div>
+                <div class="metric-body">
+                    <h2 class="metric-value">₱<span id="avgTransaction">0.00</span></h2>
+                    <p class="metric-label">Average booking amount</p>
+                    <div class="metric-stat">
+                        <span class="stat-label">Transactions:</span>
+                        <strong id="transactionCount">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Trips Card -->
+            <div class="metric-card trips-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">Active Trips</h3>
+                    <div class="metric-icon">
+                        <i class="fas fa-bus"></i>
+                    </div>
+                </div>
+                <div class="metric-body">
+                    <h2 class="metric-value" id="totalTrips">0</h2>
+                    <p class="metric-label">Total trips available</p>
+                    <div class="trip-stats">
+                        <div class="stat-item">
+                            <span class="label">Capacity:</span>
+                            <strong id="totalCapacity">0</strong> seats
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Method Breakdown -->
+        <div class="breakdown-section">
+            <div class="breakdown-card">
+                <h4 class="section-title">
+                    <i class="fas fa-wallet me-2"></i>Payment Method Breakdown
+                </h4>
+                <div class="breakdown-grid">
+                    <div class="breakdown-item-card cash-card">
+                        <div class="breakdown-header">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Cash Payments</span>
+                        </div>
+                        <div class="breakdown-amount">₱<span id="cashRevenue">0.00</span></div>
+                        <div class="breakdown-count">
+                            <span id="cashCount">0</span> transactions
+                        </div>
+                    </div>
+
+                    <div class="breakdown-item-card gcash-card">
+                        <div class="breakdown-header">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>GCash Payments</span>
+                        </div>
+                        <div class="breakdown-amount">₱<span id="gcashRevenue">0.00</span></div>
+                        <div class="breakdown-count">
+                            <span id="gcashCount">0</span> transactions
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Status Distribution -->
+        <div class="status-section">
+            <div class="status-card">
+                <h4 class="section-title">
+                    <i class="fas fa-chart-pie me-2"></i>Booking Status Distribution
+                </h4>
+                <div class="status-grid">
+                    <div class="status-item approved">
+                        <div class="status-bar" style="width: 70%;"></div>
+                        <div class="status-info">
+                            <span class="status-label">Approved</span>
+                            <strong id="statusApprovedCount">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="status-item pending">
+                        <div class="status-bar" style="width: 20%;"></div>
+                        <div class="status-info">
+                            <span class="status-label">Pending</span>
+                            <strong id="statusPendingCount">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="status-item disapproved">
+                        <div class="status-bar" style="width: 10%;"></div>
+                        <div class="status-info">
+                            <span class="status-label">Disapproved</span>
+                            <strong id="statusDisapprovedCount">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Routes -->
+        <div class="routes-section">
+            <div class="routes-card">
+                <h4 class="section-title">
+                    <i class="fas fa-map-marked-alt me-2"></i>Top Routes by Revenue
+                </h4>
+                <div class="routes-table">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Route</th>
+                                <th>Bookings</th>
+                                <th>Revenue</th>
+                                <th>Avg Fare</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topRoutesBody">
+                            <tr>
+                                <td colspan="5" class="text-center">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Summary -->
+        <div class="summary-section">
+            <div class="summary-card">
+                <h4 class="section-title">
+                    <i class="fas fa-calendar-alt me-2"></i>Monthly Summary
+                </h4>
+                <div class="summary-table">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Revenue</th>
+                                <th>Bookings</th>
+                                <th>Avg Transaction</th>
+                                <th>Growth</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthlySummaryBody">
+                            <tr>
+                                <td colspan="5" class="text-center">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .financial-reports-page {
+        background: #f8f9fa;
+        min-height: 100vh;
+        padding-bottom: 40px;
+    }
+
+    /* Page Header */
+    .page-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 40px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+    }
+
+        .page-header > * {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+    .page-header {
+        flex-wrap: wrap;
+    }
+
+    .header-content {
+        flex: 1;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.95;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-print {
+        background: white;
+        color: #667eea;
+    }
+
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+    .btn-export {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+    }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+        }
+
+    .page-body {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    /* Filter Section */
+    .filter-section {
+        margin-bottom: 40px;
+    }
+
+    .filter-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .filter-title {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 20px;
+    }
+
+    .date-filter-group {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .date-input {
+        flex: 1;
+        min-width: 150px;
+    }
+
+        .date-input label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .date-input .form-control {
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+            .date-input .form-control:focus {
+                outline: none;
+                border-color: #667eea;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            }
+
+    .btn-filter, .btn-reset {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+
+    .btn-reset {
+        background: #6c757d;
+    }
+
+        .btn-filter:hover, .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+    /* Metrics Grid */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .metric-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+    }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+    .metric-header {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .metric-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 0;
+    }
+
+    .metric-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .revenue-card .metric-header {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .bookings-card .metric-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .average-card .metric-header {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+
+    .trips-card .metric-header {
+        background: linear-gradient(135deg, #fa709a, #fee140);
+    }
+
+    .metric-body {
+        padding: 25px 20px;
+    }
+
+    .metric-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0 0 10px;
+        color: #333;
+    }
+
+    .metric-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin: 0 0 15px;
+    }
+
+    .metric-trend {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        color: #28a745;
+        font-weight: 600;
+    }
+
+    .booking-breakdown, .trip-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 0.9rem;
+    }
+
+    .breakdown-item, .stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Breakdown Section */
+    .breakdown-section {
+        margin-bottom: 40px;
+    }
+
+    .breakdown-card {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 25px;
+    }
+
+    .breakdown-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .breakdown-item-card {
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+        color: white;
+    }
+
+    .cash-card {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+
+    .gcash-card {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+    }
+
+    .breakdown-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+
+    .breakdown-amount {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .breakdown-count {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    /* Status Section */
+    .status-section {
+        margin-bottom: 40px;
+    }
+
+    .status-card {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .status-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .status-item {
+        padding: 15px;
+        border-radius: 12px;
+        background: #f8f9fa;
+    }
+
+        .status-item.approved {
+            border-left: 4px solid #28a745;
+        }
+
+        .status-item.pending {
+            border-left: 4px solid #ffc107;
+        }
+
+        .status-item.disapproved {
+            border-left: 4px solid #dc3545;
+        }
+
+    .status-bar {
+        height: 8px;
+        border-radius: 4px;
+        margin-bottom: 12px;
+    }
+
+    .status-item.approved .status-bar {
+        background: linear-gradient(90deg, #28a745, #20c997);
+    }
+
+    .status-item.pending .status-bar {
+        background: linear-gradient(90deg, #ffc107, #ff9800);
+    }
+
+    .status-item.disapproved .status-bar {
+        background: linear-gradient(90deg, #dc3545, #c82333);
+    }
+
+    .status-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .status-label {
+        font-weight: 600;
+        color: #333;
+    }
+
+    /* Routes and Summary Sections */
+    .routes-section, .summary-section {
+        margin-bottom: 40px;
+    }
+
+    .routes-card, .summary-card {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .routes-table, .summary-table {
+        overflow-x: auto;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+        .table thead th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border: none;
+        }
+
+        .table tbody td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+  
+
+    .header-actions, .filter-section {
+        display: none;
+    }
+
+    .metrics-grid, .breakdown-grid {
+        gap: 15px;
+    }
+
+    .metric-card {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-body {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .section-title {
+        page-break-after: avoid;
+    }
+
+    table {
+        page-break-inside: avoid;
+    }
+
+    .metric-card:hover {
+        transform: none;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    }
+
+   
+
+    .header-actions {
+        width: 100%;
+        justify-content: center;
+        margin-top: 20px;
+    }
+
+    .date-filter-group {
+        flex-direction: column;
+    }
+
+    .date-input {
+        width: 100%;
+    }
+
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .breakdown-grid {
+        grid-template-columns: 1fr;
+    }
+
+    }
+</style>
+
+<script>
+    // Mock data - Replace with actual API calls
+    function loadFinancialData() {
+        // Total Revenue
+        document.getElementById('totalRevenue').textContent = '8,860.00';
+        document.getElementById('revenueChange').textContent = '+12.5%';
+
+        // Total Bookings
+        document.getElementById('totalBookings').textContent = '45';
+        document.getElementById('approvedBookings').textContent = '35';
+        document.getElementById('pendingBookings').textContent = '10';
+
+        // Average Transaction
+        document.getElementById('avgTransaction').textContent = '196.89';
+        document.getElementById('transactionCount').textContent = '45';
+
+        // Total Trips
+        document.getElementById('totalTrips').textContent = '12';
+        document.getElementById('totalCapacity').textContent = '480';
+
+        // Payment Methods
+        document.getElementById('cashRevenue').textContent = '5,200.00';
+        document.getElementById('cashCount').textContent = '28';
+        document.getElementById('gcashRevenue').textContent = '3,660.00';
+        document.getElementById('gcashCount').textContent = '17';
+
+        // Booking Status Distribution
+        document.getElementById('statusApprovedCount').textContent = '35';
+        document.getElementById('statusPendingCount').textContent = '8';
+        document.getElementById('statusDisapprovedCount').textContent = '2';
+
+        // Top Routes
+        const topRoutes = [
+            { rank: 1, route: 'Cebu City → Mandaue', bookings: 18, revenue: 1440, avgFare: 80 },
+            { rank: 2, route: 'Trinidad → Talibon', bookings: 16, revenue: 320, avgFare: 20 },
+            { rank: 3, route: 'Cebu City → Lapu-Lapu', bookings: 8, revenue: 960, avgFare: 120 }
+        ];
+
+        const routesBody = document.getElementById('topRoutesBody');
+        routesBody.innerHTML = topRoutes.map(route => `
+            <tr>
+                <td><strong>#${route.rank}</strong></td>
+                <td>${route.route}</td>
+                <td>${route.bookings}</td>
+                <td>₱${route.revenue.toFixed(2)}</td>
+                <td>₱${route.avgFare.toFixed(2)}</td>
+            </tr>
+        `).join('');
+
+        // Monthly Summary
+        const monthlySummary = [
+            { month: 'January', revenue: 7500, bookings: 38, avgTrans: 197, growth: '+5%' },
+            { month: 'February', revenue: 8200, bookings: 42, avgTrans: 195, growth: '+9.3%' },
+            { month: 'March', revenue: 8860, bookings: 45, avgTrans: 196, growth: '+8.0%' }
+        ];
+
+        const summaryBody = document.getElementById('monthlySummaryBody');
+        summaryBody.innerHTML = monthlySummary.map(month => `
+            <tr>
+                <td><strong>${month.month}</strong></td>
+                <td>₱${month.revenue.toFixed(2)}</td>
+                <td>${month.bookings}</td>
+                <td>₱${month.avgTrans.toFixed(2)}</td>
+                <td class="text-success"><strong>${month.growth}</strong></td>
+            </tr>
+        `).join('');
+    }
+
+    // Print Report
+    function printReport() {
+        window.print();
+    }
+
+    // Export as CSV
+    function exportCSV() {
+        const data = [
+            ['FINANCIAL REPORT'],
+            ['Generated on:', new Date().toLocaleString()],
+            [],
+            ['REVENUE SUMMARY'],
+            ['Total Revenue', '₱8,860.00'],
+            ['Total Bookings', '45'],
+            ['Average Transaction', '₱196.89'],
+            ['Active Trips', '12'],
+            [],
+            ['PAYMENT BREAKDOWN'],
+            ['Cash Payments', '₱5,200.00', '28 transactions'],
+            ['GCash Payments', '₱3,660.00', '17 transactions'],
+            [],
+            ['BOOKING STATUS'],
+            ['Approved', '35'],
+            ['Pending', '8'],
+            ['Disapproved', '2']
+        ];
+
+        let csv = data.map(row => row.join(',')).join('\n');
+        let link = document.createElement('a');
+        link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+        link.download = `Financial_Report_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+    }
+
+    // Filter by Date Range
+    function filterByDateRange() {
+        const fromDate = document.getElementById('fromDate').value;
+        const toDate = document.getElementById('toDate').value;
+
+        if (!fromDate || !toDate) {
+            alert('Please select both dates');
+            return;
+        }
+
+        alert(`Filtering data from ${fromDate} to ${toDate}`);
+        // Add API call here to filter data
+    }
+
+    // Reset Filter
+    function resetFilter() {
+        document.getElementById('fromDate').value = '';
+        document.getElementById('toDate').value = '';
+        loadFinancialData();
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', loadFinancialData);
+</script>

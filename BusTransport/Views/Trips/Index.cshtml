@@ -1,0 +1,468 @@
+﻿@model List<BusTransport.Models.Trip>
+@{
+    ViewData["Title"] = "Available Trips";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="trips-page">
+    <!-- Page Header -->
+    <div class="trips-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-bus-alt me-3"></i>Available Trips
+                    </h1>
+                    <p class="lead mb-0">Find and book your perfect journey today</p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="header-image">
+                        <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=500" alt="Bus" class="img-fluid" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search/Filter Section -->
+    <div class="search-section">
+        <div class="container">
+            <div class="search-card">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <input type="text" id="originFilter" class="form-control" placeholder="From...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <input type="text" id="destinationFilter" class="form-control" placeholder="To...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-calendar"></i>
+                            <input type="date" id="dateFilter" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100" onclick="filterTrips()">
+                            <i class="fas fa-search me-2"></i>Search Trips
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trips Grid -->
+    <div class="trips-content">
+        <div class="container">
+            <div class="trips-info mb-4">
+                <h5><span class="trip-count">@Model.Count</span> trips available</h5>
+            </div>
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="no-trips">
+                    <i class="fas fa-inbox"></i>
+                    <h4>No Trips Available</h4>
+                    <p>Please check back later for available routes.</p>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4" id="tripsContainer">
+                    @foreach (var trip in Model)
+                    {
+                        <div class="col-lg-6" data-origin="@trip.Origin" data-destination="@trip.Destination" data-date="@trip.Schedule.ToString("yyyy-MM-dd")">
+                            <div class="trip-card">
+                                <div class="trip-card-header">
+                                    <div class="trip-route">
+                                        <div class="route-point start">
+                                            <div class="point-icon">
+                                                <i class="fas fa-circle"></i>
+                                            </div>
+                                            <div class="point-info">
+                                                <span class="point-label">From</span>
+                                                <strong class="point-name">@trip.Origin</strong>
+                                            </div>
+                                        </div>
+
+                                        <div class="route-connector">
+                                            <div class="connector-line"></div>
+                                            <div class="bus-icon-wrapper">
+                                                <i class="fas fa-bus"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="route-point end">
+                                            <div class="point-icon">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                            </div>
+                                            <div class="point-info">
+                                                <span class="point-label">To</span>
+                                                <strong class="point-name">@trip.Destination</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="trip-card-body">
+                                    <div class="trip-details">
+                                        <div class="detail-item">
+                                            <i class="fas fa-calendar-alt text-primary"></i>
+                                            <div>
+                                                <small class="text-muted">Schedule</small>
+                                                <strong class="d-block">@trip.Schedule.ToString("MMM dd, yyyy")</strong>
+                                            </div>
+                                        </div>
+
+                                        <div class="detail-item">
+                                            <i class="fas fa-clock text-primary"></i>
+                                            <div>
+                                                <small class="text-muted">Departure</small>
+                                                <strong class="d-block">@trip.Schedule.ToString("hh:mm tt")</strong>
+                                            </div>
+                                        </div>
+
+                                        <div class="detail-item">
+                                            <i class="fas fa-chair text-primary"></i>
+                                            <div>
+                                                <small class="text-muted">Available Seats</small>
+                                                <strong class="d-block">
+                                                    @if (trip.AvailableSeats > 10)
+                                                    {
+                                                        <span class="text-success">@trip.AvailableSeats seats</span>
+                                                    }
+                                                    else if (trip.AvailableSeats > 0)
+                                                    {
+                                                        <span class="text-warning">@trip.AvailableSeats seats</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-danger">Fully Booked</span>
+                                                    }
+                                                </strong>
+                                            </div>
+                                        </div>
+
+                                        <div class="detail-item">
+                                            <i class="fas fa-tag text-success"></i>
+                                            <div>
+                                                <small class="text-muted">Fare</small>
+                                                <h4 class="text-success mb-0">₱@trip.Fare.ToString("N2")</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="trip-card-footer">
+                                    @if (trip.AvailableSeats > 0)
+                                    {
+                                        <form method="post" asp-controller="Bookings" asp-action="StartBooking">
+                                            <input type="hidden" name="tripId" value="@trip.Id" />
+                                            <button type="submit" class="btn btn-book w-100">
+                                                <i class="fas fa-ticket-alt me-2"></i>Book Now
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-book w-100" disabled>
+                                            <i class="fas fa-times-circle me-2"></i>Fully Booked
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .trips-page {
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    /* Header */
+    .trips-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 0 40px;
+    }
+
+    .header-image img {
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Search Section */
+    .search-section {
+        margin-top: -30px;
+        padding-bottom: 40px;
+    }
+
+    .search-card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-input-wrapper {
+        position: relative;
+    }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .search-input-wrapper .form-control {
+            padding-left: 45px;
+            height: 50px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+            .search-input-wrapper .form-control:focus {
+                border-color: #667eea;
+                box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            }
+
+    /* Trips Content */
+    .trips-content {
+        padding: 40px 0 80px;
+    }
+
+    .trips-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .trip-count {
+        color: #667eea;
+        font-weight: 700;
+    }
+
+    /* Trip Card */
+    .trip-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .trip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+    .trip-card-header {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 25px;
+    }
+
+    .trip-route {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .route-point {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .point-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .route-point.start .point-icon {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+    }
+
+    .route-point.end .point-icon {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+
+    .point-info {
+        flex: 1;
+    }
+
+    .point-label {
+        font-size: 0.75rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .point-name {
+        font-size: 1.1rem;
+        color: #333;
+        display: block;
+    }
+
+    .route-connector {
+        position: relative;
+        flex: 0 0 60px;
+    }
+
+    .connector-line {
+        height: 2px;
+        background: linear-gradient(90deg, #28a745, #dc3545);
+        position: relative;
+    }
+
+    .bus-icon-wrapper {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 35px;
+        height: 35px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #667eea;
+        font-size: 1rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .trip-card-body {
+        padding: 25px;
+        flex: 1;
+    }
+
+    .trip-details {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+        .detail-item i {
+            font-size: 1.3rem;
+            margin-top: 2px;
+        }
+
+        .detail-item small {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+    .trip-card-footer {
+        padding: 20px 25px;
+        background: #f8f9fa;
+        border-top: 2px solid #e9ecef;
+    }
+
+    .btn-book {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 14px;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-book:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-book:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+    /* No Trips */
+    .no-trips {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 20px;
+    }
+
+        .no-trips i {
+            font-size: 5rem;
+            color: #e9ecef;
+            margin-bottom: 20px;
+        }
+
+        .no-trips h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .no-trips p {
+            color: #666;
+        }
+</style>
+
+<script>
+    function filterTrips() {
+        const origin = document.getElementById('originFilter').value.toLowerCase();
+        const destination = document.getElementById('destinationFilter').value.toLowerCase();
+        const date = document.getElementById('dateFilter').value;
+
+        const tripCards = document.querySelectorAll('[data-origin]');
+        let visibleCount = 0;
+
+        tripCards.forEach(card => {
+            const cardOrigin = card.getAttribute('data-origin').toLowerCase();
+            const cardDestination = card.getAttribute('data-destination').toLowerCase();
+            const cardDate = card.getAttribute('data-date');
+
+            const matchOrigin = !origin || cardOrigin.includes(origin);
+            const matchDestination = !destination || cardDestination.includes(destination);
+            const matchDate = !date || cardDate === date;
+
+            if (matchOrigin && matchDestination && matchDate) {
+                card.style.display = '';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        document.querySelector('.trip-count').textContent = visibleCount;
+    }
+</script>

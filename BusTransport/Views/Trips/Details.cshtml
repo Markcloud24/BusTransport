@@ -1,0 +1,19 @@
+﻿@model BusTransport.Models.Trip
+
+@{
+    ViewBag.Title = "Trip Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Trip Details</h2>
+
+<div class="card shadow p-3">
+    <p><strong>Origin:</strong> @Model.Origin</p>
+    <p><strong>Destination:</strong> @Model.Destination</p>
+    <p><strong>Schedule:</strong> @Model.Schedule.ToString("yyyy-MM-dd HH:mm")</p>
+    <p><strong>Fare:</strong> ₱@Model.Fare</p>
+
+    <a asp-action="Index" asp-controller="Trips" class="btn btn-secondary mt-3">Back to Trips</a>
+    <a asp-controller="Bookings" asp-action="SelectSeat" asp-route-tripId="@Model.Id" class="btn btn-primary mt-3">Book Now</a>
+
+</div>

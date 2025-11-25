@@ -1,0 +1,189 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - BusLink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="~/css/site.css" rel="stylesheet" />
+    <style>
+        body {
+            padding-top: 70px;
+        }
+
+        .brand {
+            font-weight: 700;
+        }
+
+        /* ===== GLOBAL BACK BUTTON STYLES ===== */
+        .back-button-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+            .back-button:hover {
+                transform: translateY(-2px) translateX(-3px);
+                box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+                color: white;
+                text-decoration: none;
+            }
+
+            .back-button:active {
+                transform: translateY(0);
+            }
+
+            .back-button i {
+                font-size: 1.1rem;
+            }
+
+        {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .back-button-text {
+            display: none;
+        }
+
+        .back-button i {
+            font-size: 1rem;
+        }
+
+        }
+
+        /* Floating back button (for full-screen pages) */
+        .floating-back-button {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            z-index: 999;
+        }
+
+        
+
+        /* Hide back button on certain pages */
+        .no-back-button .back-button-container {
+            display: none !important;
+        }
+
+        .no-back-button .floating-back-button {
+            display: none !important;
+        }
+
+        /* Breadcrumb navigation (optional) */
+        .breadcrumb-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+        }
+
+            .breadcrumb-item.active {
+                color: #333;
+                font-weight: 600;
+            }
+
+        .breadcrumb-separator {
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container">
+            <a class="navbar-brand brand" href="/">BusLink</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav ms-auto">
+                    @{
+                        var userId = Context.Session.GetInt32("UserId");
+                        var userRole = Context.Session.GetString("UserRole");
+                        var userName = Context.Session.GetString("UserName");
+                    }
+                    @if (userId != null)
+                    {
+                        if (userRole == "Admin")
+                        {
+                            <!-- Admin Menu -->
+                            <li class="nav-item"><a class="nav-link" href="/Admin/Dashboard">Admin Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/Account/Logout">Logout (@userName)</a></li>
+                        }
+                        if (userRole == "Passenger")
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/Passenger/Dashboard">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/Trips">Trips</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/Bookings/MyBookings">My Bookings</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/Account/Logout">Logout (@userName)</a></li>
+                        }
+                    }
+                    else
+                    {
+                        <!-- Guest Menu -->
+                        <li class="nav-item"><a class="nav-link" href="/Account/Login">Login</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Account/Register">Register</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Global Back Button (appears on all pages automatically) -->
+    <div class="back-button-container" id="backButtonContainer" style="display: none; padding: 15px 0;">
+        <button class="back-button" id="globalBackButton" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i>
+            <span class="back-button-text">Back</span>
+        </button>
+        <div id="breadcrumbNav" class="breadcrumb-container"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger mt-3">@TempData["Error"]</div>
+        }
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success mt-3">@TempData["Success"]</div>
+        }
+        @RenderBody()
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

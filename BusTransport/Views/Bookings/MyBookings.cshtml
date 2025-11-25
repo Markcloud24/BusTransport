@@ -1,0 +1,523 @@
+﻿@model IEnumerable<BusTransport.Models.Booking>
+@{
+    ViewData["Title"] = "My Bookings";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var newNotification = Model?.FirstOrDefault(b => !b.IsNotificationSeen && (b.BookingStatus == "Approved" || b.BookingStatus == "Disapproved"));
+}
+
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <div class="page-icon-wrapper mb-3">
+            <i class="fas fa-ticket-alt"></i>
+        </div>
+        <h1 class="display-5 fw-bold text-primary mb-2">
+            <i class="fas fa-clipboard-list"></i> My Bookings
+        </h1>
+        <p class="text-muted">View and manage all your bus reservations</p>
+    </div>
+
+    <!-- Alert Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <h4 class="fw-bold mb-3">No Bookings Yet</h4>
+            <p class="text-muted mb-4">You haven't made any bookings yet. Start exploring available trips!</p>
+            <a href="/Trips" class="btn btn-primary btn-lg">
+                <i class="fas fa-search me-2"></i>Browse Available Trips
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- Bookings Grid -->
+        <div class="row g-4">
+            @foreach (var booking in Model)
+            {
+                <div class="col-lg-6">
+                    <div class="booking-card @(booking.BookingStatus.ToLower())">
+                        <!-- Card Header -->
+                        <div class="booking-card-header">
+                            <div class="booking-ref">
+                                <small class="text-muted">Reference</small>
+                                <strong>@booking.ReferenceNumber</strong>
+                            </div>
+                            <div class="booking-status-badge">
+                                @if (booking.BookingStatus == "Approved")
+                                {
+                                    <span class="status-badge approved">
+                                        <i class="fas fa-check-circle"></i> Approved
+                                    </span>
+                                }
+                                else if (booking.BookingStatus == "Disapproved")
+                                {
+                                    <span class="status-badge disapproved">
+                                        <i class="fas fa-times-circle"></i> Disapproved
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge pending">
+                                        <i class="fas fa-clock"></i> Pending
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="booking-card-body">
+                            <!-- Route Info -->
+                            <div class="route-display mb-3">
+                                <div class="route-point">
+                                    <i class="fas fa-map-marker-alt text-success"></i>
+                                    <strong>@(booking.Trip?.Origin ?? "N/A")</strong>
+                                </div>
+                                <div class="route-arrow">
+                                    <i class="fas fa-arrow-right"></i>
+                                </div>
+                                <div class="route-point">
+                                    <i class="fas fa-map-marker-alt text-danger"></i>
+                                    <strong>@(booking.Trip?.Destination ?? "N/A")</strong>
+                                </div>
+                            </div>
+
+                            <!-- Schedule -->
+                            <div class="booking-detail">
+                                <i class="fas fa-calendar-alt text-primary"></i>
+                                <span>@booking.Trip?.Schedule.ToString("MMM dd, yyyy - hh:mm tt")</span>
+                            </div>
+
+                            <!-- Seats -->
+                            <div class="booking-detail">
+                                <i class="fas fa-chair text-primary"></i>
+                                <div class="seat-numbers-inline">
+                                    @if (booking.BookingSeats != null && booking.BookingSeats.Any())
+                                    {
+                                        foreach (var bs in booking.BookingSeats.OrderBy(x => x.Seat?.SeatNumber))
+                                        {
+                                            <span class="seat-number-chip">@bs.Seat?.SeatNumber</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Fare -->
+                            <div class="booking-detail">
+                                <i class="fas fa-money-bill-wave text-success"></i>
+                                <strong class="text-success">₱@String.Format("{0:N2}", booking.TotalFare)</strong>
+                            </div>
+
+                            <!-- Payment Info -->
+                            <div class="payment-info-box">
+                                <div class="payment-method-pill">
+                                    <i class="fas fa-wallet"></i>
+                                    @booking.PaymentMethod
+                                </div>
+                                <div class="payment-status-pill @booking.PaymentStatus.ToLower()">
+                                    @booking.PaymentStatus
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="booking-card-footer">
+                            @if (booking.BookingStatus == "Approved" && !string.IsNullOrEmpty(booking.ReceiptFilePath))
+                            {
+                                <a href="@booking.ReceiptFilePath" target="_blank" class="btn btn-primary w-100">
+                                    <i class="fas fa-download me-2"></i>Download Receipt
+                                </a>
+                            }
+                            else if (booking.BookingStatus == "Pending")
+                            {
+                                <form method="post" action="@Url.Action("Cancel", "Bookings")" class="w-100">
+                                    <input type="hidden" name="id" value="@booking.Id" />
+                                    <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to cancel this booking?');">
+                                        <i class="fas fa-times-circle me-2"></i>Cancel Booking
+                                    </button>
+                                </form>
+                            }
+                            else if (booking.BookingStatus == "Disapproved")
+                            {
+                                <div class="alert alert-warning mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <small>This booking was not approved. Please contact support for more information.</small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Notification Modal -->
+@if (newNotification != null)
+{
+    <div class="modal fade show notification-modal" id="notificationModal" tabindex="-1" style="display:block; background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content notification-content">
+                <div class="modal-header notification-header @(newNotification.BookingStatus == "Approved" ? "approved" : "disapproved")">
+                    <div class="notification-icon">
+                        @if (newNotification.BookingStatus == "Approved")
+                        {
+                            <i class="fas fa-check-circle"></i>
+                        }
+                        else
+                        {
+                            <i class="fas fa-exclamation-circle"></i>
+                        }
+                    </div>
+                    <h5 class="modal-title">
+                        @(newNotification.BookingStatus == "Approved" ? "Booking Approved!" : "Booking Status Update")
+                    </h5>
+                </div>
+                <div class="modal-body notification-body text-center">
+                    @if (newNotification.BookingStatus == "Approved")
+                    {
+                        <div class="success-animation mb-3">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <p class="lead mb-3">Great news! Your booking has been approved!</p>
+                        <div class="notification-detail">
+                            <strong>Reference:</strong> @newNotification.ReferenceNumber
+                        </div>
+                        <p class="text-muted mt-3 mb-4">You can now download your receipt and prepare for your trip.</p>
+                        @if (!string.IsNullOrEmpty(newNotification.ReceiptFilePath))
+                        {
+                            <a href="@newNotification.ReceiptFilePath" target="_blank" class="btn btn-success mb-3">
+                                <i class="fas fa-download me-2"></i>Download Receipt
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="warning-animation mb-3">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <p class="lead mb-3">Your booking has been disapproved.</p>
+                        <div class="notification-detail">
+                            <strong>Reference:</strong> @newNotification.ReferenceNumber
+                        </div>
+                        <p class="text-muted mt-3">Please contact our support team for more information or assistance with rebooking.</p>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <form method="post" action="@Url.Action("MarkNotificationSeen", "Bookings")" class="w-100">
+                        <input type="hidden" name="bookingId" value="@newNotification.Id" />
+                        <button type="submit" class="btn btn-secondary w-100">
+                            <i class="fas fa-times me-2"></i>Close
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    /* Page Icon */
+    .page-icon-wrapper {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 20px rgba(0, 123, 255, 0.3);
+    }
+
+        .page-icon-wrapper i {
+            font-size: 2rem;
+            color: white;
+        }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .empty-state-icon {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+
+        .empty-state-icon i {
+            font-size: 3rem;
+            color: #6c757d;
+        }
+
+    /* Booking Card */
+    .booking-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border-left: 4px solid #dee2e6;
+    }
+
+        .booking-card.approved {
+            border-left-color: #28a745;
+        }
+
+        .booking-card.pending {
+            border-left-color: #ffc107;
+        }
+
+        .booking-card.disapproved {
+            border-left-color: #dc3545;
+        }
+
+        .booking-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+    .booking-card-header {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .booking-ref strong {
+        display: block;
+        font-size: 1.1rem;
+        color: #007bff;
+    }
+
+    .status-badge {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .status-badge.approved {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .status-badge.pending {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: #333;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+        }
+
+        .status-badge.disapproved {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+        }
+
+    .booking-card-body {
+        padding: 25px;
+    }
+
+    /* Route Display */
+    .route-display {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px;
+        background: linear-gradient(135deg, #f8f9fa, #ffffff);
+        border-radius: 12px;
+    }
+
+    .route-point {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .route-arrow {
+        color: #007bff;
+        font-size: 1.2rem;
+    }
+
+    /* Booking Details */
+    .booking-detail {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+        .booking-detail:last-child {
+            border-bottom: none;
+        }
+
+        .booking-detail i {
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+    .seat-numbers-inline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .seat-number-chip {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    /* Payment Info */
+    .payment-info-box {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 2px solid #f8f9fa;
+    }
+
+    .payment-method-pill, .payment-status-pill {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .payment-method-pill {
+        background: linear-gradient(135deg, #17a2b8, #138496);
+        color: white;
+    }
+
+    .payment-status-pill.paid {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+    }
+
+    .payment-status-pill.pending {
+        background: linear-gradient(135deg, #ffc107, #ff9800);
+        color: #333;
+    }
+
+    .booking-card-footer {
+        padding: 20px;
+        background: #f8f9fa;
+    }
+
+    /* Notification Modal */
+    .notification-modal .modal-content {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .notification-header {
+        padding: 30px;
+        text-align: center;
+        border: none;
+    }
+
+        .notification-header.approved {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .notification-header.disapproved {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+
+    .notification-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+    }
+
+        .notification-icon i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+    .notification-body {
+        padding: 40px 30px;
+    }
+
+    .success-animation, .warning-animation {
+        font-size: 4rem;
+        animation: scaleIn 0.5s ease;
+    }
+
+        .success-animation i {
+            color: #28a745;
+        }
+
+        .warning-animation i {
+            color: #dc3545;
+        }
+
+   
+
+    .notification-detail {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+
+   
+</style>

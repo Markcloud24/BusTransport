@@ -1,0 +1,418 @@
+﻿<!-- ===========================================
+     ADMIN DASHBOARD - Views/Admin/Dashboard.cshtml
+     =========================================== -->
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="admin-dashboard">
+    <div class="dashboard-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-5 fw-bold mb-2">
+                        <i class="fas fa-tachometer-alt me-3"></i>Admin Dashboard
+                    </h1>
+                    <p class="text-muted mb-0">Welcome back, Administrator! Here's your overview.</p>
+                </div>
+                <div class="col-lg-6 text-end">
+                    <div class="quick-date">
+                        <i class="fas fa-calendar-day me-2"></i>
+                        @DateTime.Now.ToString("MMMM dd, yyyy")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-4">
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="admin-stat-card trips-card">
+                    <div class="stat-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-bus"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h2 class="stat-number">@ViewBag.TotalTrips</h2>
+                            <p class="stat-label">Total Trips</p>
+                        </div>
+                    </div>
+                    <div class="stat-footer">
+                        <a href="@Url.Action("ManageTrips")" class="stat-link">
+                            View All <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="admin-stat-card bookings-card">
+                    <div class="stat-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h2 class="stat-number">@ViewBag.TotalBookings</h2>
+                            <p class="stat-label">Total Bookings</p>
+                        </div>
+                    </div>
+                    <div class="stat-footer">
+                        <a href="@Url.Action("ViewBookings")" class="stat-link">
+                            View All <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="admin-stat-card revenue-card">
+                    <div class="stat-content">
+                        <div class="stat-icon">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h2 class="stat-number">₱@String.Format("{0:N2}", ViewBag.TotalRevenue)</h2>
+                            <p class="stat-label">Total Revenue</p>
+                        </div>
+                    </div>
+                    <div class="stat-footer">
+                        <a href="@Url.Action("FinancialReports")" class="stat-link">
+                            <i class="fas fa-chart-line me-2"></i>Financial Overview
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-section mb-4">
+            <h4 class="section-title mb-4">
+                <i class="fas fa-bolt me-2"></i>Quick Actions
+            </h4>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <a href="@Url.Action("CreateTrip")" class="action-card create-trip">
+                        <div class="action-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="action-content">
+                            <h6>Create New Trip</h6>
+                            <p>Add a new bus trip schedule</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="@Url.Action("ManageTrips")" class="action-card manage-trips">
+                        <div class="action-icon">
+                            <i class="fas fa-list"></i>
+                        </div>
+                        <div class="action-content">
+                            <h6>Manage Trips</h6>
+                            <p>Edit or delete existing trips</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="@Url.Action("ViewBookings")" class="action-card view-bookings">
+                        <div class="action-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <div class="action-content">
+                            <h6>View Bookings</h6>
+                            <p>Manage passenger bookings</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Trips Table -->
+        <div class="recent-trips-section">
+            <h4 class="section-title mb-4">
+                <i class="fas fa-clock me-2"></i>Recent Trips
+            </h4>
+            <div class="table-card">
+                <table class="table modern-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-map-marker-alt me-2"></i>Origin</th>
+                            <th><i class="fas fa-flag-checkered me-2"></i>Destination</th>
+                            <th><i class="fas fa-calendar me-2"></i>Schedule</th>
+                            <th><i class="fas fa-tag me-2"></i>Fare</th>
+                            <th><i class="fas fa-chair me-2"></i>Seats</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var trip in (List<BusTransport.Models.Trip>)ViewBag.RecentTrips ?? new List<BusTransport.Models.Trip>())
+                        {
+                            <tr>
+                                <td><strong>@trip.Origin</strong></td>
+                                <td><strong>@trip.Destination</strong></td>
+                                <td>@trip.Schedule.ToString("MMM dd, yyyy - hh:mm tt")</td>
+                                <td><span class="badge-fare">₱@trip.Fare</span></td>
+                                <td>
+                                    @if (trip.AvailableSeats > 10)
+                                    {
+                                        <span class="badge-seats available">@trip.AvailableSeats</span>
+                                    }
+                                    else if (trip.AvailableSeats > 0)
+                                    {
+                                        <span class="badge-seats warning">@trip.AvailableSeats</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-seats full">Full</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-dashboard {
+        background: #f8f9fa;
+        min-height: 100vh;
+        padding-bottom: 40px;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 40px;
+    }
+
+    .quick-date {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 10px 20px;
+        border-radius: 50px;
+        display: inline-block;
+        backdrop-filter: blur(10px);
+    }
+
+    /* Stat Cards */
+    .admin-stat-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+    }
+
+        .admin-stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+    .stat-content {
+        padding: 30px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .stat-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: white;
+    }
+
+    .trips-card .stat-icon {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .bookings-card .stat-icon {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+
+    .revenue-card .stat-icon {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .stat-info {
+        flex: 1;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+        color: #333;
+    }
+
+    .stat-label {
+        margin: 0;
+        color: #666;
+        font-size: 1rem;
+    }
+
+    .stat-footer {
+        padding: 15px 30px;
+        background: #f8f9fa;
+        border-top: 2px solid #e9ecef;
+    }
+
+    .stat-link {
+        color: #667eea;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+        .stat-link:hover {
+            color: #764ba2;
+        }
+
+    /* Section Title */
+    .section-title {
+        font-weight: 700;
+        color: #333;
+    }
+
+    /* Quick Actions */
+    .action-card {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border-left: 4px solid;
+    }
+
+        .action-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+    .create-trip {
+        border-left-color: #28a745;
+    }
+
+    .manage-trips {
+        border-left-color: #007bff;
+    }
+
+    .view-bookings {
+        border-left-color: #ffc107;
+    }
+
+    .action-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+    }
+
+    .create-trip .action-icon {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+
+    .manage-trips .action-icon {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+    }
+
+    .view-bookings .action-icon {
+        background: linear-gradient(135deg, #ffc107, #ff9800);
+    }
+
+    .action-content h6 {
+        margin: 0 0 5px;
+        color: #333;
+        font-weight: 700;
+    }
+
+    .action-content p {
+        margin: 0;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    /* Table */
+    .table-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .modern-table {
+        margin: 0;
+    }
+
+        .modern-table thead {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+            .modern-table thead th {
+                padding: 18px 20px;
+                font-weight: 600;
+                border: none;
+            }
+
+        .modern-table tbody td {
+            padding: 16px 20px;
+            vertical-align: middle;
+        }
+
+        .modern-table tbody tr {
+            border-bottom: 1px solid #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+            .modern-table tbody tr:hover {
+                background: #f8f9fa;
+            }
+
+    .badge-fare {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .badge-seats {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+        .badge-seats.available {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .badge-seats.warning {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: #333;
+        }
+
+        .badge-seats.full {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+</style>

@@ -1,0 +1,47 @@
+﻿@model IEnumerable<BusTransport.Models.Trip>
+
+@{
+    ViewData["Title"] = "Manage Trips";
+}
+
+<h2>Manage Trips</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<a asp-action="CreateTrip" class="btn btn-primary mb-3">Add New Trip</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Origin</th>
+            <th>Destination</th>
+            <th>Schedule</th>
+            <th>Fare</th>
+            <th>Available Seats</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var trip in Model)
+        {
+            <tr>
+                <td>@trip.Id</td>
+                <td>@trip.Origin</td>
+                <td>@trip.Destination</td>
+                <td>@trip.Schedule</td>
+                <td>@trip.Fare</td>
+                <td>@trip.AvailableSeats</td>
+                <td>
+                    <a asp-action="EditTrip" asp-route-id="@trip.Id" class="btn btn-warning btn-sm">Edit</a>
+                    <a asp-action="TripDetails" asp-route-id="@trip.Id" class="btn btn-info btn-sm">Details</a>
+                    <a asp-action="DeleteTrip" asp-route-id="@trip.Id" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to delete this trip?');">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

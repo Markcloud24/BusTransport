@@ -1,0 +1,18 @@
+﻿@model BusTransport.Models.Trip
+
+@{
+    ViewData["Title"] = "Trip Details";
+}
+
+<h2>Trip Details</h2>
+
+<table class="table table-bordered">
+    <tr><th>ID</th><td>@Model.Id</td></tr>
+    <tr><th>Origin</th><td>@Model.Origin</td></tr>
+    <tr><th>Destination</th><td>@Model.Destination</td></tr>
+    <tr><th>Schedule</th><td>@Model.Schedule.ToString("hh:mm tt")</td></tr>
+    <tr><th>Fare</th><td>@Model.Fare</td></tr>
+    <tr><th>Available Seats</th><td>@Model.AvailableSeats</td></tr>
+</table>
+
+<a asp-action="ManageTrips" class="btn btn-secondary">Back</a>

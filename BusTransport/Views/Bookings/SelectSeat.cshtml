@@ -1,0 +1,611 @@
+﻿@model List<BusTransport.Models.Seat>
+@{
+    var trip = ViewBag.Trip as BusTransport.Models.Trip;
+    ViewData["Title"] = "Select Seat";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+} 
+
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-primary mb-3">
+            <i class="fas fa-chair"></i> Select Your Seats
+        </h1>
+        <div class="trip-info-card mx-auto">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <i class="fas fa-route text-primary"></i>
+                        <div>
+                            <small class="text-muted d-block">Route</small>
+                            <strong>@trip.Origin → @trip.Destination</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <i class="fas fa-calendar-alt text-primary"></i>
+                        <div>
+                            <small class="text-muted d-block">Schedule</small>
+                            <strong>@trip.Schedule.ToString("MMM dd, yyyy - hh:mm tt")</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-item">
+                        <i class="fas fa-tag text-primary"></i>
+                        <div>
+                            <small class="text-muted d-block">Fare per Seat</small>
+                            <strong class="text-success">₱@trip.Fare</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="ProceedToPayment" method="post" id="seatForm">
+        <input type="hidden" name="tripId" value="@trip.Id" />
+
+        <div class="row">
+            <!-- Bus Layout -->
+            <div class="col-lg-8">
+                <div class="bus-container">
+                    <!-- Bus Front -->
+                    <div class="bus-front">
+                        <div class="windshield"></div>
+                        <div class="driver-area">
+                            <i class="fas fa-steering-wheel"></i>
+                            <span>DRIVER</span>
+                        </div>
+                    </div>
+
+                    <!-- Bus Body with Seats -->
+                    <div class="bus-body">
+                        <div class="seat-rows">
+                            @{
+                                var seats = Model.OrderBy(s => s.SeatNumber).ToList();
+                                var rows = new List<List<BusTransport.Models.Seat>>();
+
+                                // Create rows of 4 seats (2 left, 2 right with aisle)
+                                for (int i = 0; i < seats.Count; i += 4)
+                                {
+                                    rows.Add(seats.Skip(i).Take(4).ToList());
+                                }
+
+                                foreach (var row in rows)
+                                {
+                                    <div class="seat-row">
+                                        <!-- Left Side (2 seats) -->
+                                        <div class="seat-side left-side">
+                                            @for (int i = 0; i < 2 && i < row.Count; i++)
+                                            {
+                                                var seat = row[i];
+                                                var disabled = seat.IsBooked ? "disabled" : "";
+                                                var css = seat.IsBooked ? "booked" : "free";
+
+                                                <label class="bus-seat @css" title="Seat @seat.SeatNumber">
+                                                    <input type="checkbox" name="selectedSeatIds" value="@seat.Id" @disabled class="seat-checkbox" />
+                                                    <div class="seat-visual">
+                                                        <div class="seat-back"></div>
+                                                        <div class="seat-bottom">
+                                                            <span class="seat-number">@seat.SeatNumber</span>
+                                                        </div>
+                                                    </div>
+                                                    @if (seat.IsBooked)
+                                                    {
+                                                        <i class="fas fa-lock seat-lock-icon"></i>
+                                                    }
+                                                </label>
+                                            }
+                                        </div>
+
+                                        <!-- Center Aisle -->
+                                        <div class="aisle">
+                                            <div class="aisle-line"></div>
+                                        </div>
+
+                                        <!-- Right Side (2 seats) -->
+                                        <div class="seat-side right-side">
+                                            @for (int i = 2; i < 4 && i < row.Count; i++)
+                                            {
+                                                var seat = row[i];
+                                                var disabled = seat.IsBooked ? "disabled" : "";
+                                                var css = seat.IsBooked ? "booked" : "free";
+
+                                                <label class="bus-seat @css" title="Seat @seat.SeatNumber">
+                                                    <input type="checkbox" name="selectedSeatIds" value="@seat.Id" @disabled class="seat-checkbox" />
+                                                    <div class="seat-visual">
+                                                        <div class="seat-back"></div>
+                                                        <div class="seat-bottom">
+                                                            <span class="seat-number">@seat.SeatNumber</span>
+                                                        </div>
+                                                    </div>
+                                                    @if (seat.IsBooked)
+                                                    {
+                                                        <i class="fas fa-lock seat-lock-icon"></i>
+                                                    }
+                                                </label>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Bus Back -->
+                    <div class="bus-back">
+                        <div class="back-lights">
+                            <div class="light"></div>
+                            <div class="light"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seat Legend -->
+                <div class="seat-legend mt-4">
+                    <div class="legend-item">
+                        <div class="legend-seat available">
+                            <div class="seat-back"></div>
+                            <div class="seat-bottom"></div>
+                        </div>
+                        <span>Available</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-seat selected">
+                            <div class="seat-back"></div>
+                            <div class="seat-bottom"></div>
+                        </div>
+                        <span>Selected</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-seat booked">
+                            <div class="seat-back"></div>
+                            <div class="seat-bottom"></div>
+                        </div>
+                        <span>Booked</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selection Summary Sidebar -->
+            <div class="col-lg-4">
+                <div class="selection-summary sticky-top" style="top: 80px;">
+                    <h5 class="fw-bold mb-4">
+                        <i class="fas fa-clipboard-list"></i> Booking Summary
+                    </h5>
+
+                    <div class="summary-item">
+                        <span class="text-muted">Selected Seats:</span>
+                        <strong id="selectedCount" class="text-primary">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="text-muted">Seat Numbers:</span>
+                        <div id="selectedSeats" class="selected-seats-display">
+                            <span class="text-muted fst-italic">No seats selected</span>
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="summary-item">
+                        <span class="text-muted">Fare per Seat:</span>
+                        <strong>₱@trip.Fare</strong>
+                    </div>
+
+                    <div class="summary-item mb-4">
+                        <span class="fw-bold">Total Amount:</span>
+                        <h4 class="text-success mb-0" id="totalFare">₱0.00</h4>
+                    </div>
+
+                    <button class="btn btn-primary btn-lg w-100 mb-3" type="submit" id="continueBtn" disabled>
+                        <i class="fas fa-arrow-right me-2"></i>Continue to Payment
+                    </button>
+
+                    <div class="alert alert-info d-flex align-items-start" style="font-size: 0.85rem;">
+                        <i class="fas fa-info-circle me-2 mt-1"></i>
+                        <div>
+                            <strong>Tip:</strong> Click on available seats to select them. You can select multiple seats for group bookings.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* Trip Info Card */
+    .trip-info-card {
+        background: linear-gradient(135deg, #ffffff, #f8f9fa);
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 123, 255, 0.1);
+        max-width: 900px;
+        border: 2px solid #e7f3ff;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .info-item i {
+            font-size: 1.8rem;
+        }
+
+    /* Bus Container - Realistic Bus Shape */
+    .bus-container {
+        background: linear-gradient(180deg, #f0f0f0, #e0e0e0);
+        border-radius: 20px 20px 10px 10px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        border: 4px solid #bbb;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    /* Bus Front */
+    .bus-front {
+        background: linear-gradient(180deg, #2c3e50, #34495e);
+        padding: 15px;
+        border-bottom: 3px solid #1a252f;
+        position: relative;
+    }
+
+    .windshield {
+        background: linear-gradient(135deg, #4a90e2, #87ceeb);
+        height: 40px;
+        border-radius: 10px 10px 0 0;
+        margin-bottom: 10px;
+        border: 2px solid #34495e;
+        opacity: 0.7;
+    }
+
+    .driver-area {
+        background: #34495e;
+        padding: 12px;
+        border-radius: 8px;
+        text-align: center;
+        color: white;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+
+        .driver-area i {
+            font-size: 1.5rem;
+            color: #f39c12;
+        }
+
+    /* Bus Body */
+    .bus-body {
+        background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+        padding: 20px 15px;
+        position: relative;
+    }
+
+    /* Seat Rows */
+    .seat-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .seat-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .seat-side {
+        display: flex;
+        gap: 8px;
+        flex: 1;
+    }
+
+    .left-side {
+        justify-content: flex-end;
+    }
+
+    .right-side {
+        justify-content: flex-start;
+    }
+
+    /* Aisle */
+    .aisle {
+        width: 40px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .aisle-line {
+        width: 2px;
+        height: 100%;
+        background: repeating-linear-gradient( to bottom, #95a5a6 0px, #95a5a6 10px, transparent 10px, transparent 20px );
+    }
+
+    /* Bus Seat - 3D Realistic Look */
+    .bus-seat {
+        width: 70px;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .seat-checkbox {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .seat-visual {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .seat-back {
+        width: 100%;
+        height: 45px;
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        border-radius: 8px 8px 3px 3px;
+        border: 2px solid #2574a9;
+        box-shadow: inset 0 -3px 8px rgba(0, 0, 0, 0.2);
+        position: relative;
+    }
+
+        .seat-back::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 25px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-radius: 5px;
+        }
+
+    .seat-bottom {
+        width: 100%;
+        height: 30px;
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        border-radius: 3px 3px 6px 6px;
+        border: 2px solid #2574a9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        position: relative;
+    }
+
+    .seat-number {
+        color: white;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        z-index: 3;
+    }
+
+    /* Hover Effect - Available Seats */
+    .bus-seat.free:hover .seat-back,
+    .bus-seat.free:hover .seat-bottom {
+        background: linear-gradient(135deg, #5dade2, #3498db);
+        border-color: #2980b9;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    /* Selected Seat - Green */
+    .seat-checkbox:checked ~ .seat-visual .seat-back,
+    .seat-checkbox:checked ~ .seat-visual .seat-bottom {
+        background: linear-gradient(135deg, #27ae60, #229954);
+        border-color: #1e8449;
+        animation: seatBounce 0.4s ease;
+    }
+
+   
+
+    /* Booked Seat - Red/Gray */
+    .bus-seat.booked .seat-back,
+    .bus-seat.booked .seat-bottom {
+        background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        border-color: #606d75;
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .bus-seat.booked:hover .seat-back,
+    .bus-seat.booked:hover .seat-bottom {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .seat-lock-icon {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        color: #e74c3c;
+        font-size: 0.8rem;
+        z-index: 10;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+    }
+
+    /* Bus Back */
+    .bus-back {
+        background: linear-gradient(180deg, #34495e, #2c3e50);
+        padding: 15px;
+        border-top: 3px solid #1a252f;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .back-lights {
+        display: flex;
+        gap: 80px;
+    }
+
+    .light {
+        width: 30px;
+        height: 15px;
+        background: radial-gradient(circle, #e74c3c, #c0392b);
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(231, 76, 60, 0.8);
+    }
+
+    /* Seat Legend */
+    .seat-legend {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .legend-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .legend-seat {
+        width: 50px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+        .legend-seat .seat-back {
+            height: 35px;
+        }
+
+        .legend-seat .seat-bottom {
+            height: 25px;
+        }
+
+        .legend-seat.available .seat-back,
+        .legend-seat.available .seat-bottom {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border: 2px solid #2574a9;
+        }
+
+        .legend-seat.selected .seat-back,
+        .legend-seat.selected .seat-bottom {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            border: 2px solid #1e8449;
+        }
+
+        .legend-seat.booked .seat-back,
+        .legend-seat.booked .seat-bottom {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            border: 2px solid #606d75;
+            opacity: 0.6;
+        }
+
+    /* Selection Summary */
+    .selection-summary {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .selected-seats-display {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .seat-badge {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .seat-badge i {
+            font-size: 0.7rem;
+        }
+   
+
+</style>
+
+<script>
+    // Real-time seat selection tracking
+    document.addEventListener('DOMContentLoaded', function() {
+        const farePerSeat = @trip.Fare;
+        const checkboxes = document.querySelectorAll('.seat-checkbox');
+        const selectedCountEl = document.getElementById('selectedCount');
+        const selectedSeatsEl = document.getElementById('selectedSeats');
+        const totalFareEl = document.getElementById('totalFare');
+        const continueBtn = document.getElementById('continueBtn');
+
+        function updateSummary() {
+            const selected = Array.from(checkboxes)
+                .filter(cb => cb.checked && !cb.disabled)
+                .map(cb => {
+                    const label = cb.closest('.bus-seat');
+                    return label.querySelector('.seat-number').textContent;
+                });
+
+            const count = selected.length;
+            selectedCountEl.textContent = count;
+
+            if (count > 0) {
+                selectedSeatsEl.innerHTML = selected
+                    .map(num => `<span class="seat-badge"><i class="fas fa-chair"></i>${num}</span>`)
+                    .join('');
+                totalFareEl.textContent = '₱' + (farePerSeat * count).toFixed(2);
+                continueBtn.disabled = false;
+            } else {
+                selectedSeatsEl.innerHTML = '<span class="text-muted fst-italic">No seats selected</span>';
+                totalFareEl.textContent = '₱0.00';
+                continueBtn.disabled = true;
+            }
+        }
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateSummary);
+        });
+
+        // Form validation
+        document.getElementById('seatForm').addEventListener('submit', function(e) {
+            const selected = Array.from(checkboxes).filter(cb => cb.checked);
+            if (selected.length === 0) {
+                e.preventDefault();
+                alert('Please select at least one seat before continuing.');
+            }
+        });
+    });
+</script>

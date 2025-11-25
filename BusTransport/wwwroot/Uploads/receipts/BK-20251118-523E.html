@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Booking Receipt - BK-20251118-523E</title>
+    <link href='https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap' rel='stylesheet'>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            color: #333;
+        }
+        
+        .receipt-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .receipt-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .check-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .receipt-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .receipt-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+        
+        .approved-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .receipt-body {
+            padding: 40px 30px;
+        }
+        
+        .info-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #666;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .passenger-info {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .passenger-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .passenger-email {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .route-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 25px;
+        }
+        
+        .route-point {
+            text-align: center;
+        }
+        
+        .route-label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .route-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+        
+        .route-arrow {
+            font-size: 1.5rem;
+            opacity: 0.8;
+        }
+        
+        .seats-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .seat-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .total-section {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+        
+        .total-label {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .total-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #28a745;
+        }
+        
+        .receipt-footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .footer-text {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        .generated-date {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #999;
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+        
+        .qr-section {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .receipt-container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class='receipt-container'>
+        <!-- Header -->
+        <div class='receipt-header'>
+            <div class='approved-badge'>✓ APPROVED</div>
+            <div class='check-icon'>✓</div>
+            <h1>Booking Receipt</h1>
+            <p>Your booking has been confirmed</p>
+        </div>
+        
+        <!-- Body -->
+        <div class='receipt-body'>
+            <!-- Passenger Information -->
+            <div class='passenger-info'>
+                <div class='section-title'>Passenger Information</div>
+                <div class='passenger-name'>👤 James Carl Enquig</div>
+                <div class='passenger-email'>✉️ james@gmail.com</div>
+            </div>
+            
+            <!-- Booking Reference -->
+            <div class='info-section'>
+                <div class='section-title'>Booking Details</div>
+                <div class='info-row'>
+                    <span class='info-label'>Reference Number</span>
+                    <span class='info-value'>BK-20251118-523E</span>
+                </div>
+                <div class='info-row'>
+                    <span class='info-label'>Booking Date</span>
+                    <span class='info-value'>Nov 18, 2025 - 02:03 pm</span>
+                </div>
+                <div class='info-row'>
+                    <span class='info-label'>Booking Status</span>
+                    <span class='info-value' style='color: #28a745;'>APPROVED ✓</span>
+                </div>
+            </div>
+            
+            <!-- Trip Route -->
+            <div class='route-display'>
+                <div class='route-point'>
+                    <div class='route-label'>From</div>
+                    <div class='route-name'>Cebu City</div>
+                </div>
+                <div class='route-arrow'>→</div>
+                <div class='route-point'>
+                    <div class='route-label'>To</div>
+                    <div class='route-name'>Mandaue</div>
+                </div>
+            </div>
+            
+            <!-- Trip Details -->
+            <div class='info-section'>
+                <div class='section-title'>Trip Information</div>
+                <div class='info-row'>
+                    <span class='info-label'>Schedule</span>
+                    <span class='info-value'>Nov 17, 2025 - 08:00 am</span>
+                </div>
+                <div class='info-row'>
+                    <span class='info-label'>Number of Seats</span>
+                    <span class='info-value'>1 seat(s)</span>
+                </div>
+                <div class='info-row'>
+                    <span class='info-label'>Seat Numbers</span>
+                    <div class='seats-display'>
+                        <span class='seat-badge'>Seat 11</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Payment Details -->
+            <div class='info-section'>
+                <div class='section-title'>Payment Information</div>
+                <div class='info-row'>
+                    <span class='info-label'>Payment Method</span>
+                    <span class='info-value'>Pending</span>
+                </div>
+                <div class='info-row'>
+                    <span class='info-label'>Payment Status</span>
+                    <span class='info-value' style='color: #28a745;'>PAID ✓</span>
+                </div>
+            </div>
+            
+            <!-- Total Amount -->
+            <div class='total-section'>
+                <div class='total-label'>Total Amount Paid</div>
+                <div class='total-amount'>₱80.00</div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class='receipt-footer'>
+            <div class='footer-text'>
+                <strong>Thank you for choosing BusLink!</strong><br>
+                Please arrive at the departure point at least 15 minutes before scheduled departure.<br>
+                Present this receipt or your reference number for boarding.<br>
+                For any inquiries, please contact our support team.
+            </div>
+            <div class='generated-date'>
+                Generated: Nov 22, 2025 - 10:29 pm
+            </div>
+        </div>
+    </div>
+</body>
+</html>
